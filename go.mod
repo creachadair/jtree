@@ -9,7 +9,7 @@ require (
 
 require (
 	github.com/creachadair/mds v0.32.0
-	github.com/tailscale/hujson v0.0.0-20260727124030-b80ff77dac4f
+	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833
 )
 
 require (
