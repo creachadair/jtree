@@ -98,6 +98,45 @@ func TestCursor(t *testing.T) {
 	}
 }
 
+func TestCursor_As(t *testing.T) {
+	v, err := ast.ParseSingle(strings.NewReader(testJSON))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+
+	t.Run("Number", func(t *testing.T) {
+		d, err := cursor.New(v).Down("list", 1, "x").As[ast.Number]()
+		if err != nil {
+			t.Fatalf("Down: %v", err)
+		}
+		got := d.Int()
+		if got != 2 {
+			t.Errorf("Got d = %d, want 2", got)
+		}
+	})
+	t.Run("String", func(t *testing.T) {
+		s, err := cursor.New(v).Down("y", "hello").As[ast.Text]()
+		if err != nil {
+			t.Fatalf("Down: %v", err)
+		}
+		if got := s.String(); got != "there" {
+			t.Errorf("Got s = %q, want there", got)
+		}
+	})
+	t.Run("NotFound", func(t *testing.T) {
+		v, err := cursor.New(v).Down("nothing", "to", "see").As[ast.Value]()
+		if !errors.Is(err, cursor.ErrKeyNotFound) {
+			t.Errorf("Got %v, %v; want error %v", v, err, cursor.ErrKeyNotFound)
+		}
+	})
+	t.Run("WrongType", func(t *testing.T) {
+		b, err := cursor.New(v).Down("list", 0, "x").As[ast.Bool]()
+		if !errors.Is(err, cursor.ErrWrongType) {
+			t.Errorf("Got %v, %v; want error %v", b, err, cursor.ErrWrongType)
+		}
+	})
+}
+
 func TestCursorJWCC(t *testing.T) {
 	doc, err := jwcc.Parse(strings.NewReader(testJWCC))
 	if err != nil {

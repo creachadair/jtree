@@ -1,15 +1,12 @@
 module github.com/creachadair/jtree
 
-go 1.26.0
-
-require (
-	github.com/google/go-cmp v0.7.0
-	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
-)
+go 1.27
 
 require (
 	github.com/creachadair/mds v0.32.0
+	github.com/google/go-cmp v0.7.0
 	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833
+	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
 )
 
 require (

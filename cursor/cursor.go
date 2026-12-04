@@ -16,6 +16,10 @@ import (
 // lookup fails into a value of the correct type.
 var ErrKeyNotFound = errors.New("key not found")
 
+// ErrWrongType is a sentinel error reported when the value addressed by a path
+// does not have the expected type.
+var ErrWrongType = errors.New("wrong value type")
+
 // Path traverses a sequential path into the structure of v where path elements
 // are as documented for the Cursor.Down method.  This is a convenience wrapper
 // for creating a cursor, applying path, and retrieving its value.
@@ -27,7 +31,7 @@ func Path[T ast.Value](v ast.Value, path ...any) (T, error) {
 	}
 	v, ok := c.Value().(T)
 	if !ok {
-		return result, fmt.Errorf("wrong value type %T", c.Value())
+		return result, fmt.Errorf("%w %T", ErrWrongType, c.Value())
 	}
 	return v.(T), nil
 }
@@ -58,6 +62,19 @@ func (c *Cursor) Value() ast.Value {
 
 // Get reports the current value under the cursor and the error, if any.
 func (c *Cursor) Get() (ast.Value, error) { return c.Value(), c.Err() }
+
+// As reports whether a value of the given type exists under the cursor, and if
+// so returns that value. It reports an error if a value exists but does not
+// have the specified type.
+func (c *Cursor) As[T ast.Value]() (T, error) {
+	var zero T
+	if err := c.Err(); err != nil {
+		return zero, err
+	} else if v, ok := c.Value().(T); ok {
+		return v, nil
+	}
+	return zero, fmt.Errorf("%w %T", ErrWrongType, c.Value())
+}
 
 // Path reports the complete sequence of values from the origin to the current
 // location in c.
