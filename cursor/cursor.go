@@ -24,16 +24,7 @@ var ErrWrongType = errors.New("wrong value type")
 // are as documented for the Cursor.Down method.  This is a convenience wrapper
 // for creating a cursor, applying path, and retrieving its value.
 func Path[T ast.Value](v ast.Value, path ...any) (T, error) {
-	c := New(v).Down(path...)
-	var result T
-	if err := c.Err(); err != nil {
-		return result, err
-	}
-	v, ok := c.Value().(T)
-	if !ok {
-		return result, fmt.Errorf("%w %T", ErrWrongType, c.Value())
-	}
-	return v.(T), nil
+	return New(v).Down(path...).As[T]()
 }
 
 // A Cursor is a pointer that navigates into the structure of a ast.Value.
@@ -64,8 +55,8 @@ func (c *Cursor) Value() ast.Value {
 func (c *Cursor) Get() (ast.Value, error) { return c.Value(), c.Err() }
 
 // As reports whether a value of the given type exists under the cursor, and if
-// so returns that value. It reports an error if a value exists but does not
-// have the specified type.
+// so returns that value. It reports [ErrWrongType] if a value exists but does
+// not have the specified type.
 func (c *Cursor) As[T ast.Value]() (T, error) {
 	var zero T
 	if err := c.Err(); err != nil {
