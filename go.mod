@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/creachadair/mds v0.32.0
 	github.com/google/go-cmp v0.7.0
-	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833
+	github.com/tailscale/hujson v0.0.0-20261214173757-8cf2fc3ee7af
 	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
 )
 
